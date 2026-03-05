@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Player — LearnForge</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    body { background: var(--bg); }
+    .player-layout {
+      display: grid; grid-template-columns: 1fr 360px;
+      gap: 0; height: calc(100vh - 65px);
+      margin-top: 65px; overflow: hidden;
+    }
+    .player-main { display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); }
+    .video-container { width: 100%; position: relative; background: #000; aspect-ratio: 16/9; }
+    .video-container iframe { width: 100%; height: 100%; border: none; display: block; }
+    .video-info { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); }
+    .video-title { font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; }
+    .video-meta { display: flex; gap: 1rem; align-items: center; margin-top: .5rem; flex-wrap: wrap; }
+    .video-meta span { font-size: .82rem; color: var(--muted); }
+    .video-actions { display: flex; gap: .7rem; margin-top: 1rem; }
+    .player-tabs {
+      display: flex; border-bottom: 1px solid var(--border); padding: 0 2rem;
+    }
+    .ptab {
+      background: none; border: none; color: var(--muted);
+      padding: .75rem 1.2rem; font-family: var(--font-body); font-size: .88rem;
+      cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s;
+    }
+    .ptab:hover { color: var(--text); }
+    .ptab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .ptab-content { display: none; padding: 1.5rem 2rem; }
+    .ptab-content.active { display: block; }
+    .notes-area {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: var(--font-body);
+      font-size: .9rem; padding: 1rem; resize: vertical; min-height: 160px;
+      outline: none; line-height: 1.6;
+    }
+    .notes-area:focus { border-color: var(--accent); }
+    .saved-note {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem; margin-top: .8rem;
+    }
+    .note-time { font-size: .75rem; color: var(--accent); font-weight: 600; margin-bottom: .3rem; }
+    .resource-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: .9rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: .6rem; cursor: pointer; transition: border-color .2s;
+    }
+    .resource-item:hover { border-color: var(--accent); }
+    .res-icon { font-size: 1.3rem; }
+    .res-name { font-size: .88rem; font-weight: 500; }
+    .res-size { font-size: .76rem; color: var(--muted); }
+    .curriculum-panel {
+      border-left: 1px solid var(--border); display: flex; flex-direction: column;
+      background: var(--surface); overflow: hidden;
+    }
+    .curr-header { padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--border); font-family: var(--font-head); font-weight: 700; }
+    .curr-meta { font-size: .78rem; color: var(--muted); font-weight: 400; margin-top: .2rem; }
+    .curr-progress { padding: .8rem 1.4rem; border-bottom: 1px solid var(--border); }
+    .curr-lessons { flex: 1; overflow-y: auto; }
+    .module-header {
+      padding: .9rem 1.4rem .5rem; font-size: .78rem; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+      background: var(--surface2); display: flex; justify-content: space-between;
+    }
+    .lesson-item {
+      display: flex; gap: .9rem; padding: .8rem 1.4rem;
+      cursor: pointer; transition: background .15s; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.03);
+    }
+    .lesson-item:hover { background: rgba(255,255,255,.03); }
+    .lesson-item.active { background: rgba(249,115,22,.08); border-left: 3px solid var(--accent); }
+    .lesson-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0;
+    }
+    .li-done { background: rgba(34,197,94,.15); color: var(--success); }
+    .li-active { background: rgba(249,115,22,.15); color: var(--accent); }
+    .li-locked { background: var(--surface2); color: var(--muted); }
+    .lesson-title { font-size: .84rem; line-height: 1.3; }
+    .lesson-dur { font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+    @media(max-width:900px){
+      .player-layout { grid-template-columns:1fr; height:auto; }
+      .curriculum-panel { height:400px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="../index.html" class="nav-logo">Learn<span>Forge</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="courses.html">Courses</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="player.html" class="active">Video Player</a></li>
+  </ul>
+  <a href="courses.html" class="nav-cta">Explore Courses</a>
+</nav>
+
+<div class="player-layout">
+  <div class="player-main">
+    <div class="video-container" id="videoContainer">
+      <iframe
+        id="videoFrame"
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1"
+        title="Course Video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+
+    <div class="video-info">
+      <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
+        <div style="flex:1;">
+          <div class="video-title" id="lessonTitle">Lesson 33: API Authentication with JWT</div>
+          <div class="video-meta">
+            <span>📚 Module 8 — Backend Development</span>
+            <span>·</span><span>⏱ 42 min</span>
+            <span>·</span><span>👁 View 33 of 48</span>
+          </div>
+        </div>
+      </div>
+      <div class="video-actions">
+        <button class="btn btn-ghost btn-sm" onclick="markComplete()">✅ Mark Complete</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Added to bookmarks 🔖')">🔖 Bookmark</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Speed set to 1.5× ⚡')">⚡ 1×</button>
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Subtitles on 📝')">CC</button>
+      </div>
+    </div>
+
+    <div class="player-tabs">
+      <button class="ptab active" data-ptab="overview">Overview</button>
+      <button class="ptab" data-ptab="notes">Notes</button>
+      <button class="ptab" data-ptab="resources">Resources</button>
+      <button class="ptab" data-ptab="qa">Q&A (12)</button>
+    </div>
+
+    <div class="ptab-content active" id="ptab-overview">
+      <h3 style="font-family:var(--font-head);margin-bottom:.7rem;">About this lesson</h3>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.7;">In this lesson you'll learn how to secure your REST API using JSON Web Tokens (JWT). We'll cover token generation, middleware integration, refresh token patterns, and best practices for production apps.</p>
+      <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;flex:1;min-width:160px;">
+          <div style="font-size:.78rem;color:var(--muted);">What you'll learn</div>
+          <ul style="margin-top:.6rem;padding-left:1.2rem;color:var(--text);font-size:.88rem;line-height:2;">
+            <li>JWT structure & signing</li>
+            <li>Express middleware</li>
+            <li>Refresh token flow</li>
+            <li>Blacklisting tokens</li>
+          </ul>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;flex:1;min-width:160px;">
+          <div style="font-size:.78rem;color:var(--muted);">Prerequisites</div>
+          <ul style="margin-top:.6rem;padding-left:1.2rem;color:var(--text);font-size:.88rem;line-height:2;">
+            <li>Node.js basics</li>
+            <li>REST API concepts</li>
+            <li>Async/Await</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ptab-content" id="ptab-notes">
+      <h3 style="font-family:var(--font-head);margin-bottom:.7rem;">Your Notes</h3>
+      <textarea class="notes-area" id="noteInput" placeholder="Type your notes here..."></textarea>
+      <div style="display:flex;gap:.6rem;margin-top:.7rem;">
+        <button class="btn btn-primary btn-sm" onclick="saveNote()">💾 Save Note</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('noteInput').value=''">🗑 Clear</button>
+      </div>
+      <div id="savedNotes"></div>
+    </div>
+
+    <div class="ptab-content" id="ptab-resources">
+      <h3 style="font-family:var(--font-head);margin-bottom:1rem;">Lesson Resources</h3>
+      <div class="resource-item" onclick="showToast('Downloading starter code 📦')">
+        <div class="res-icon">📦</div>
+        <div><div class="res-name">starter-code.zip</div><div class="res-size">245 KB</div></div>
+        <div style="margin-left:auto;">⬇️</div>
+      </div>
+      <div class="resource-item" onclick="showToast('Opening slides 📊')">
+        <div class="res-icon">📊</div>
+        <div><div class="res-name">lesson-33-slides.pdf</div><div class="res-size">1.2 MB</div></div>
+        <div style="margin-left:auto;">⬇️</div>
+      </div>
+      <div class="resource-item" onclick="showToast('Opening cheat sheet 📄')">
+        <div class="res-icon">📄</div>
+        <div><div class="res-name">jwt-cheatsheet.pdf</div><div class="res-size">180 KB</div></div>
+        <div style="margin-left:auto;">⬇️</div>
+      </div>
+    </div>
+
+    <div class="ptab-content" id="ptab-qa">
+      <h3 style="font-family:var(--font-head);margin-bottom:1rem;">Q&A</h3>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+        <div style="display:flex;gap:.6rem;align-items:flex-start;">
+          <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;">👤</div>
+          <div>
+            <div style="font-weight:600;font-size:.88rem;">Ravi K. <span style="color:var(--muted);font-weight:400;"> · 2 days ago</span></div>
+            <div style="font-size:.86rem;color:var(--muted);margin-top:.3rem;">Can we use cookies instead of localStorage for storing JWT?</div>
+            <div style="background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.15);border-radius:8px;padding:.7rem;margin-top:.6rem;font-size:.84rem;">
+              <span style="color:var(--accent);font-weight:600;">✅ Instructor:</span> Yes! HttpOnly cookies are actually more secure. We cover this in Lesson 35.
+            </div>
+          </div>
+        </div>
+      </div>
+      <textarea class="notes-area" placeholder="Ask a question..." style="min-height:80px;"></textarea>
+      <button class="btn btn-primary btn-sm" style="margin-top:.6rem;" onclick="showToast('Question posted! 💬')">Post Question</button>
+    </div>
+  </div>
+
+  <div class="curriculum-panel">
+    <div class="curr-header">
+      💻 Full-Stack Bootcamp
+      <div class="curr-meta">48 lessons · 32h total</div>
+    </div>
+    <div class="curr-progress">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;">
+        <span>Your progress</span><span>68%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+    </div>
+    <div class="curr-lessons" id="curriculumList"></div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+  const curriculum = [
+    { module:'Module 1 — Foundations', lessons:[
+      { title:'Intro to Web Development', dur:'12 min', done:true },
+      { title:'HTML Essentials', dur:'28 min', done:true },
+      { title:'CSS Fundamentals', dur:'35 min', done:true },
+    ]},
+    { module:'Module 2 — JavaScript', lessons:[
+      { title:'Variables & Data Types', dur:'20 min', done:true },
+      { title:'Functions & Scope', dur:'32 min', done:true },
+      { title:'Async/Await Deep Dive', dur:'44 min', done:true },
+    ]},
+    { module:'Module 8 — Backend Development', lessons:[
+      { title:'Node.js & Express Setup', dur:'38 min', done:true },
+      { title:'REST API Design', dur:'45 min', done:true },
+      { title:'Database with MongoDB', dur:'52 min', done:false },
+      { title:'API Authentication with JWT', dur:'42 min', done:false, active:true },
+      { title:'Middleware Patterns', dur:'30 min', done:false, locked:true },
+      { title:'Error Handling', dur:'25 min', done:false, locked:true },
+    ]},
+  ];
+
+  const cl = document.getElementById('curriculumList');
+  curriculum.forEach(mod => {
+    const doneCount = mod.lessons.filter(l => l.done).length;
+    cl.innerHTML += `<div class="module-header"><span>${mod.module}</span><span>${doneCount}/${mod.lessons.length}</span></div>`;
+    mod.lessons.forEach(lesson => {
+      const cls = lesson.active ? 'active' : '';
+      const iconCls = lesson.done ? 'li-done' : lesson.active ? 'li-active' : 'li-locked';
+      const icon = lesson.done ? '✓' : lesson.active ? '▶' : lesson.locked ? '🔒' : '○';
+      cl.innerHTML += `
+      <div class="lesson-item ${cls}" onclick="selectLesson(this,'${lesson.title}')">
+        <div class="lesson-icon ${iconCls}">${icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="lesson-title">${lesson.title}</div>
+          <div class="lesson-dur">⏱ ${lesson.dur}</div>
+        </div>
+      </div>`;
+    });
+  });
+
+  function selectLesson(el, title) {
+    document.querySelectorAll('.lesson-item').forEach(l => l.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('lessonTitle').textContent = title;
+    showToast(`Loading: ${title} ▶`, '📺');
+  }
+
+  document.querySelectorAll('.ptab').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.ptab-content').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById('ptab-' + this.dataset.ptab).classList.add('active');
+    });
+  });
+
+  function saveNote() {
+    const val = document.getElementById('noteInput').value.trim();
+    if(!val) return;
+    const sn = document.getElementById('savedNotes');
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    sn.innerHTML += `<div class="saved-note"><div class="note-time">Saved at ${now}</div>${val}</div>`;
+    document.getElementById('noteInput').value = '';
+    showToast('Note saved! 📝');
+  }
+
+  function markComplete() {
+    showToast('Lesson marked complete! 🎉 Moving to next lesson...', '✅');
+    setTimeout(() => {
+      const active = document.querySelector('.lesson-item.active');
+      if(active && active.nextElementSibling && active.nextElementSibling.classList.contains('lesson-item')) {
+        active.classList.remove('active');
+        active.nextElementSibling.classList.add('active');
+      }
+    }, 1500);
+  }
+</script>
+</body>
+</html>

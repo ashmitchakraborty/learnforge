@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses — LearnForge</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .courses-hero {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 7rem 2.5rem 3rem;
+      text-align: center;
+    }
+    .search-bar {
+      display: flex; max-width: 520px; margin: 1.5rem auto 0;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .search-bar input {
+      flex: 1; background: transparent; border: none; outline: none;
+      padding: .85rem 1.2rem; color: var(--text); font-family: var(--font-body); font-size: .95rem;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-bar button {
+      background: var(--accent); border: none; color: #fff;
+      padding: 0 1.4rem; cursor: pointer; font-size: 1rem;
+    }
+    .layout {
+      display: grid; grid-template-columns: 260px 1fr; gap: 2rem;
+      max-width: 1200px; margin: 2rem auto; padding: 0 2.5rem 4rem;
+    }
+    .sidebar { position: sticky; top: 80px; height: fit-content; }
+    .filter-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem; margin-bottom: 1.2rem;
+    }
+    .filter-title { font-family: var(--font-head); font-weight: 700; font-size: .9rem; margin-bottom: 1rem; }
+    .filter-option {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .4rem 0; cursor: pointer; font-size: .88rem; color: var(--muted); transition: color .15s;
+    }
+    .filter-option:hover { color: var(--text); }
+    .filter-option input[type=checkbox] { accent-color: var(--accent); }
+    .filter-count {
+      background: var(--surface2); border-radius: 99px;
+      padding: .15rem .55rem; font-size: .72rem; color: var(--muted);
+    }
+    .results-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: .8rem;
+    }
+    .results-count { font-size: .88rem; color: var(--muted); }
+    .sort-select {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); padding: .45rem .9rem; border-radius: 8px;
+      font-family: var(--font-body); font-size: .85rem; cursor: pointer;
+    }
+    .course-card { display: flex; flex-direction: column; }
+    .course-thumb-lg {
+      width: 100%; height: 160px;
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .course-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; gap: .45rem; }
+    .course-title { font-family: var(--font-head); font-weight: 700; font-size: .98rem; line-height: 1.3; }
+    .course-meta { display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: var(--muted); flex-wrap: wrap; }
+    .course-footer {
+      margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .course-price { font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; }
+    .course-price del { color: var(--muted); font-size: .8rem; font-weight: 400; margin-right: .3rem; }
+    .pagination { display: flex; gap: .6rem; justify-content: center; margin-top: 3rem; }
+    .pg-btn {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; font-family: var(--font-body);
+      display: flex; align-items: center; justify-content: center; transition: all .15s;
+    }
+    .pg-btn:hover, .pg-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    @media(max-width:800px) { .layout { grid-template-columns:1fr; } .sidebar { display:none; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="../index.html" class="nav-logo">Learn<span>Forge</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="courses.html" class="active">Courses</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="player.html">Video Player</a></li>
+  </ul>
+  <a href="courses.html" class="nav-cta">Explore Courses</a>
+</nav>
+
+<div class="courses-hero">
+  <div class="section-tag">48 Courses Available</div>
+  <h1 class="section-title">Explore All Courses</h1>
+  <p class="section-sub" style="margin:0 auto;">From design to data science — find your next skill and start learning today.</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search courses, instructors..." />
+    <button onclick="filterCourses()">🔍</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="filter-box">
+      <div class="filter-title">Category</div>
+      <label class="filter-option"><span>💻 Development</span><span><input type="checkbox" checked> <span class="filter-count">18</span></span></label>
+      <label class="filter-option"><span>🎨 Design</span><span><input type="checkbox" checked> <span class="filter-count">12</span></span></label>
+      <label class="filter-option"><span>🤖 AI / ML</span><span><input type="checkbox"> <span class="filter-count">9</span></span></label>
+      <label class="filter-option"><span>📊 Data Science</span><span><input type="checkbox"> <span class="filter-count">6</span></span></label>
+      <label class="filter-option"><span>💼 Business</span><span><input type="checkbox"> <span class="filter-count">3</span></span></label>
+    </div>
+    <div class="filter-box">
+      <div class="filter-title">Level</div>
+      <label class="filter-option"><span>🟢 Beginner</span><input type="checkbox" checked></label>
+      <label class="filter-option"><span>🟡 Intermediate</span><input type="checkbox" checked></label>
+      <label class="filter-option"><span>🔴 Advanced</span><input type="checkbox"></label>
+    </div>
+    <div class="filter-box">
+      <div class="filter-title">Price</div>
+      <label class="filter-option"><span>Free</span><input type="checkbox"></label>
+      <label class="filter-option"><span>Paid</span><input type="checkbox" checked></label>
+    </div>
+    <div class="filter-box">
+      <div class="filter-title">Rating</div>
+      <label class="filter-option"><span>★★★★★ 4.5+</span><input type="checkbox" checked></label>
+      <label class="filter-option"><span>★★★★☆ 4.0+</span><input type="checkbox"></label>
+    </div>
+  </aside>
+
+  <div>
+    <div class="results-bar">
+      <div class="results-count" id="resultCount">Showing 9 of 48 courses</div>
+      <select class="sort-select">
+        <option>Sort: Most Popular</option>
+        <option>Sort: Newest</option>
+        <option>Sort: Price Low-High</option>
+        <option>Sort: Highest Rated</option>
+      </select>
+    </div>
+    <div class="grid-3" id="courseGrid"></div>
+    <div class="pagination">
+      <button class="pg-btn active">1</button>
+      <button class="pg-btn">2</button>
+      <button class="pg-btn">3</button>
+      <button class="pg-btn">→</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 <strong>LearnForge</strong> · <a href="../index.html">Home</a></p>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+  const ALL_COURSES = [
+    { id:'c1', emoji:'💻', bg:'#0f2027', title:'Full-Stack Web Development Bootcamp', instructor:'Rahul Anand', lessons:48, hours:32, students:'4.2k', rating:4.9, price:'₹1,299', oldPrice:'₹3,499', badge:'Bestseller', badgeClass:'badge-gold', level:'Beginner' },
+    { id:'c2', emoji:'🎨', bg:'#1a0a2e', title:'UI/UX Design: From Zero to Portfolio', instructor:'Meera Joshi', lessons:32, hours:18, students:'3.8k', rating:4.8, price:'₹999', oldPrice:'₹2,999', badge:'Popular', badgeClass:'badge-orange', level:'Beginner' },
+    { id:'c3', emoji:'🤖', bg:'#0d1f12', title:'Machine Learning with Python', instructor:'Dr. Anil Kumar', lessons:55, hours:40, students:'6.1k', rating:4.9, price:'₹1,499', oldPrice:'₹4,999', badge:'New', badgeClass:'badge-blue', level:'Intermediate' },
+    { id:'c4', emoji:'📊', bg:'#1a1200', title:'Data Science & Analytics Masterclass', instructor:'Sunita Rao', lessons:60, hours:45, students:'5.2k', rating:4.7, price:'₹1,399', oldPrice:'₹3,799', badge:'Top Rated', badgeClass:'badge-gold', level:'Intermediate' },
+    { id:'c5', emoji:'🎬', bg:'#1a0a0a', title:'Video Editing & Motion Graphics', instructor:'Vikram Singh', lessons:28, hours:16, students:'2.1k', rating:4.6, price:'₹799', oldPrice:'₹1,999', badge:'Popular', badgeClass:'badge-orange', level:'Beginner' },
+    { id:'c6', emoji:'☁️', bg:'#0a1220', title:'AWS Cloud Practitioner Certification', instructor:'Neha Gupta', lessons:42, hours:28, students:'7.8k', rating:4.9, price:'₹1,699', oldPrice:'₹5,499', badge:'Bestseller', badgeClass:'badge-gold', level:'Intermediate' },
+    { id:'c7', emoji:'📱', bg:'#12001a', title:'React Native: Build iOS & Android Apps', instructor:'Karan Patel', lessons:38, hours:24, students:'3.4k', rating:4.7, price:'₹1,199', oldPrice:'₹3,299', badge:'New', badgeClass:'badge-blue', level:'Intermediate' },
+    { id:'c8', emoji:'🔐', bg:'#0a1a0a', title:'Cybersecurity & Ethical Hacking', instructor:'Amit Verma', lessons:50, hours:36, students:'4.9k', rating:4.8, price:'₹1,599', oldPrice:'₹4,499', badge:'Hot', badgeClass:'badge-orange', level:'Advanced' },
+    { id:'c9', emoji:'💡', bg:'#1a1400', title:'Product Management Fundamentals', instructor:'Deepa Nair', lessons:25, hours:14, students:'2.7k', rating:4.5, price:'₹699', oldPrice:'₹1,799', badge:'Free Tier', badgeClass:'badge-green', level:'Beginner' },
+  ];
+
+  let visibleCourses = [...ALL_COURSES];
+
+  function renderCourses() {
+    const grid = document.getElementById('courseGrid');
+    grid.innerHTML = '';
+    visibleCourses.forEach(c => {
+      grid.innerHTML += `
+      <a href="player.html" style="text-decoration:none;color:inherit;">
+        <div class="card course-card">
+          <div class="course-thumb-lg" style="background:linear-gradient(135deg,${c.bg},#0e0e14);">${c.emoji}</div>
+          <div class="course-body">
+            <div><span class="badge ${c.badgeClass}">${c.badge}</span> <span class="badge badge-blue" style="font-size:.68rem;">${c.level}</span></div>
+            <div class="course-title">${c.title}</div>
+            <div class="course-meta">👤 ${c.instructor}</div>
+            <div class="course-meta">
+              <span>📚 ${c.lessons} lessons</span>·<span>⏱ ${c.hours}h</span>·<span>👥 ${c.students}</span>
+            </div>
+            <div class="stars">★★★★★ <span style="color:var(--muted);font-size:.8rem;">${c.rating}</span></div>
+            <div class="course-footer">
+              <div class="course-price"><del>${c.oldPrice}</del> ${c.price}</div>
+              <button class="btn btn-primary btn-sm" onclick="event.preventDefault();handleEnroll('${c.id}','${c.title}')">Enroll</button>
+            </div>
+          </div>
+        </div>
+      </a>`;
+    });
+    document.getElementById('resultCount').textContent = `Showing ${visibleCourses.length} of 48 courses`;
+  }
+
+  function filterCourses() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    visibleCourses = ALL_COURSES.filter(c =>
+      c.title.toLowerCase().includes(q) || c.instructor.toLowerCase().includes(q)
+    );
+    renderCourses();
+  }
+
+  document.getElementById('searchInput').addEventListener('keyup', e => {
+    if(e.key === 'Enter') filterCourses();
+  });
+
+  function handleEnroll(id, title) {
+    if(isEnrolled(id)) {
+      showToast(`Already enrolled! Check your dashboard`, 'ℹ️');
+    } else {
+      enroll(id);
+      showToast(`Enrolled! 🎉 Check your dashboard`, '✅');
+    }
+  }
+
+  document.querySelectorAll('.pg-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.pg-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  renderCourses();
+</script>
+</body>
+</html>
